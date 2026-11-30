@@ -121,8 +121,12 @@ impl MIDlet {
             .await
     }
 
-    async fn notify_destroyed(_jvm: &Jvm, _context: &mut WieJvmContext, this: ClassInstanceRef<Self>) -> JvmResult<()> {
-        tracing::warn!("stub javax.microedition.midlet.MIDlet::notifyDestroyed({this:?})");
+    async fn notify_destroyed(_jvm: &Jvm, context: &mut WieJvmContext, this: ClassInstanceRef<Self>) -> JvmResult<()> {
+        tracing::debug!("javax.microedition.midlet.MIDlet::notifyDestroyed({this:?})");
+
+        // The MIDlet has entered the Destroyed state and released its resources: the application ends here, events
+        // queued after this point must not reach it.
+        context.system().platform().exit();
 
         Ok(())
     }
